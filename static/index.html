@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8" />
+    <title>智慧社區智慧垃圾分類系統 - 第十一組</title>
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+    <h1>智慧社區 — 智慧垃圾分類與回收站監測管理系統</h1>
+    <div class="sub">
+        程式設計(三) 乙班 第十一組｜組員：吳奇徽（C114156237）｜
+        <a href="/docs" target="_blank">Swagger (/docs)</a>｜
+        <a href="/api/export" target="_blank">匯出 JSON</a>｜
+        <a href="/api/export/csv" target="_blank">匯出 CSV</a>
+    </div>
+
+    <div class="nav-bar">
+        <button class="nav-btn active" data-tab="tab-bins" onclick="openTab('tab-bins')">1. 回收桶監測與投入</button>
+        <button class="nav-btn" data-tab="tab-stats" onclick="openTab('tab-stats')">2. 統計分析與住戶排行</button>
+        <button class="nav-btn" data-tab="tab-ops" onclick="openTab('tab-ops')">3. 清運派單與異常紀錄</button>
+        <button class="nav-btn" data-tab="tab-debug" onclick="openTab('tab-debug')">4. 除錯與 JSON 檢視</button>
+        <button class="ghost" onclick="refreshCurrentTab()">重新整理目前分頁</button>
+    </div>
+
+    <div class="status-strip" id="debugStrip">
+        <div><strong>最近請求：</strong><span id="dbgReq">尚未發送</span></div>
+        <div><strong>HTTP 狀態：</strong><span id="dbgStatus">-</span></div>
+        <div><strong>系統訊息：</strong><span id="dbgMsg">就緒</span></div>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi"><div>回收桶總數</div><div class="num" id="kpiBins">-</div></div>
+        <div class="kpi"><div>目前總重量</div><div class="num" id="kpiWeight">-</div></div>
+        <div class="kpi"><div>平均使用率</div><div class="num" id="kpiAvg">-</div></div>
+        <div class="kpi"><div>警示／滿載桶數</div><div class="num" id="kpiAlerts">-</div></div>
+        <div class="kpi"><div>累計投入次數</div><div class="num" id="kpiDisposals">-</div></div>
+        <div class="kpi"><div>分類準確率</div><div class="num" id="kpiAcc">-</div></div>
+        <div class="kpi"><div>累計發放點數</div><div class="num" id="kpiPts">-</div></div>
+        <div class="kpi"><div>異常事件數</div><div class="num" id="kpiInc">-</div></div>
+    </div>
+
+    <div id="tab-bins" class="page-section active">
+        <div class="grid-2">
+            <div class="card">
+                <h3>新增智慧回收桶（POST /api/bins）</h3>
+                <input id="binCode" placeholder="桶編號，如 BIN-11-05" />
+                <input id="binLocation" placeholder="位置，如 第11棟中庭" />
+                <select id="binCategory">
+                    <option value="recyclable">recyclable（資源回收 80%/100%）</option>
+                    <option value="general">general（一般垃圾 80%/100%）</option>
+                    <option value="food_waste">food_waste（廚餘回收 70%/90%）</option>
+                    <option value="hazardous">hazardous（有害回收 60%/80%）</option>
+                </select>
+                <input id="binMaxKg" type="number" step="0.5" placeholder="上限重量(kg)，如 25" />
+                <button onclick="createBin()">新增回收桶</button>
+            </div>
+
+            <div class="card">
+                <h3>模擬垃圾投入與種類選擇（PATCH /api/bins/{id}/dispose）</h3>
+                <input id="residentCard" value="R-1101" placeholder="住戶卡號，如 R-1101" />
+                <input id="disposeBinId" type="number" placeholder="回收桶 ID，如 1" />
+                <input id="itemName" placeholder="物品名稱，如 寶特瓶 / 紙杯 / 廚餘" oninput="updateSuggestion()" />
+                <select id="detectedCategory">
+                    <option value="recyclable">垃圾種類：recyclable（資源回收）</option>
+                    <option value="general">垃圾種類：general（一般垃圾）</option>
+                    <option value="food_waste">垃圾種類：food_waste（廚餘回收）</option>
+                    <option value="hazardous">垃圾種類：hazardous（有害回收）</option>
+                </select>
+                <input id="weightKg" type="number" step="0.1" placeholder="重量(kg)，如 3.5" />
+                <input id="confidence" type="number" step="0.01" min="0" max="1" value="0.96" placeholder="信心度" />
+                <button onclick="disposeWaste()">投入垃圾並更新</button>
+                <div class="hint">
+                    <span id="suggestionHint">智慧建議：輸入物品名稱可預覽建議類別</span>
+                    <button type="button" onclick="applySuggestedCategory()" style="padding:3px 8px;font-size:12px;">套用建議類別</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>回收桶即時列表（GET /api/bins）</h3>
+            <input id="searchKeyword" placeholder="搜尋編號、位置或類別..." oninput="loadBinsPage()" />
+            <select id="filterCategory" onchange="loadBinsPage()">
+                <option value="">全部類別</option>
+                <option value="recyclable">recyclable（資源回收）</option>
+                <option value="general">general（一般垃圾）</option>
+                <option value="food_waste">food_waste（廚餘回收）</option>
+                <option value="hazardous">hazardous（有害回收）</option>
+            </select>
+            <select id="filterStatus" onchange="loadBinsPage()">
+                <option value="">全部狀態</option>
+                <option value="normal">normal（正常）</option>
+                <option value="warning">warning（接近滿載）</option>
+                <option value="full">full（已滿載）</option>
+                <option value="maintenance">maintenance（維護中）</option>
+            </select>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>編號</th>
+                        <th>位置</th>
+                        <th>類別</th>
+                        <th>目前 / 上限 (剩餘)</th>
+                        <th>使用率</th>
+                        <th>狀態</th>
+                        <th>投入紀錄</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="binsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="tab-stats" class="page-section">
+        <div class="grid-2">
+            <div class="card">
+                <h3>各回收桶使用率圖表</h3>
+                <canvas id="usageChart" width="520" height="240"></canvas>
+            </div>
+            <div class="card">
+                <h3>住戶環保點數排行（GET /api/residents）</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>住戶卡號</th>
+                            <th>累計重量</th>
+                            <th>投入次數</th>
+                            <th>正確次數</th>
+                            <th>環保點數</th>
+                        </tr>
+                    </thead>
+                    <tbody id="residentsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>垃圾類別統計與分類準確率（GET /api/stats）</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>類別</th>
+                        <th>桶數</th>
+                        <th>總重量 / 總容量</th>
+                        <th>平均使用率</th>
+                        <th>投入／誤投</th>
+                        <th>分類準確率</th>
+                    </tr>
+                </thead>
+                <tbody id="statsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="tab-ops" class="page-section">
+        <div class="grid-2">
+            <div class="card">
+                <h3>自動清運派單（GET /api/tasks）</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>派單 ID</th>
+                            <th>回收桶</th>
+                            <th>原因</th>
+                            <th>狀態</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tasksTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3>異常與拒收事件（GET /api/incidents）</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>時間</th>
+                            <th>回收桶</th>
+                            <th>類型</th>
+                            <th>說明</th>
+                        </tr>
+                    </thead>
+                    <tbody id="incidentsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Observer 超標告警日誌（GET /api/alerts）</h3>
+            <pre id="alertBox">尚無告警</pre>
+        </div>
+    </div>
+
+    <div id="tab-debug" class="page-section">
+        <div class="card">
+            <h3>測試與資料維護工具</h3>
+            <button class="secondary" onclick="batchClearAlerts()">一鍵清運警示／滿載桶</button>
+            <button class="ghost" onclick="resetDemo()">重設預設資料</button>
+            <button onclick="fetchExportJson()">檢視完整匯出 JSON</button>
+        </div>
+        <div class="card">
+            <h3>最近一次 API 回應 JSON / 單筆明細</h3>
+            <pre id="resultBox">尚未執行操作</pre>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/bins.js"></script>
+    <script src="/static/js/stats_ops.js"></script>
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

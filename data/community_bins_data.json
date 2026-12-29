@@ -1,0 +1,59 @@
+{
+  "next_bin_id": 5,
+  "next_record_id": 1,
+  "next_incident_id": 1,
+  "next_task_id": 1,
+  "bins": [
+    {
+      "id": 1,
+      "code": "BIN-11-REC1",
+      "location": "第11棟一樓回收站",
+      "category": "recyclable",
+      "current_kg": 0.0,
+      "max_kg": 20.0,
+      "usage_rate": 0.0,
+      "remaining_kg": 20.0,
+      "status": "normal",
+      "history": []
+    },
+    {
+      "id": 2,
+      "code": "BIN-11-GEN1",
+      "location": "第11棟地下室梯廳",
+      "category": "general",
+      "current_kg": 0.0,
+      "max_kg": 30.0,
+      "usage_rate": 0.0,
+      "remaining_kg": 30.0,
+      "status": "normal",
+      "history": []
+    },
+    {
+      "id": 3,
+      "code": "BIN-11-FOOD1",
+      "location": "第11棟廚餘回收區",
+      "category": "food_waste",
+      "current_kg": 0.0,
+      "max_kg": 15.0,
+      "usage_rate": 0.0,
+      "remaining_kg": 15.0,
+      "status": "normal",
+      "history": []
+    },
+    {
+      "id": 4,
+      "code": "BIN-11-HAZ1",
+      "location": "第11棟管理室旁",
+      "category": "hazardous",
+      "current_kg": 0.0,
+      "max_kg": 10.0,
+      "usage_rate": 0.0,
+      "remaining_kg": 10.0,
+      "status": "normal",
+      "history": []
+    }
+  ],
+  "incidents": [],
+  "tasks": [],
+  "alerts": []
+}
