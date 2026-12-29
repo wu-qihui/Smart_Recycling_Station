@@ -1,6 +1,7 @@
 async function completeTask(taskId) {
     await apiRequest("PATCH", "/api/tasks/" + taskId + "/complete");
     await loadOverview();
+    await loadBinsPage();
     await loadOpsPage();
 }
 

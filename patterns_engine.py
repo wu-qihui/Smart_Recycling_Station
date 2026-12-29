@@ -327,6 +327,12 @@ class SmartBinManager:
             target.max_kg = payload.max_kg
         if payload.reset_weight:
             target.current_kg = 0.0
+            if self.dispatch_observer is not None:
+                now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                for t in self.dispatch_observer.tasks:
+                    if t.bin_id == target.id and t.status == "pending":
+                        t.status = "completed"
+                        t.completed_at = now_str
 
         target.usage_rate = calc_usage_rate(target.current_kg, target.max_kg)
         target.remaining_kg = calc_remaining_kg(target.current_kg, target.max_kg)
@@ -447,6 +453,14 @@ class SmartBinManager:
             return None
         task = self.dispatch_observer.complete_task(task_id)
         if task is not None:
+            target_bin = self._bins.get(task.bin_id)
+            if target_bin is not None:
+                target_bin.current_kg = 0.0
+                target_bin.usage_rate = calc_usage_rate(0.0, target_bin.max_kg)
+                target_bin.remaining_kg = calc_remaining_kg(0.0, target_bin.max_kg)
+                if target_bin.status != BinStatus.MAINTENANCE:
+                    strategy = CapacityStrategyFactory.create_strategy(target_bin.category)
+                    target_bin.status = strategy.evaluate(target_bin.current_kg, target_bin.max_kg)
             self._save_to_disk()
         return task
 
