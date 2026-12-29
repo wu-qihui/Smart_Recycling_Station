@@ -397,7 +397,9 @@ class SmartBinManager:
             return False, "回收桶已滿載或投入重量超過剩餘上限，請先通知清運", False, False, suggested, 0, target
 
         actual_cat = detected_category if detected_category is not None else (suggested or target.category)
-        is_misclassified = actual_cat != target.category
+        mismatch_with_bin = actual_cat != target.category
+        mismatch_with_suggestion = (suggested is not None) and (actual_cat != suggested)
+        is_misclassified = mismatch_with_bin or mismatch_with_suggestion
         earned_pts = calc_eco_points(weight_kg, target.category, is_misclassified)
 
         target.current_kg = round(target.current_kg + weight_kg, 2)
@@ -440,8 +442,8 @@ class SmartBinManager:
             self._save_to_disk()
 
         tip_target = suggested.value if suggested is not None else "對應類別"
-        extra_tip = f"（注意：分類不符，建議投放至 {tip_target}）" if is_misclassified else f"（獲得 +{earned_pts} 環保點數）"
-        return True, f"垃圾投入成功{extra_tip}", alert_triggered, is_misclassified, suggested, earned_pts, target
+        tip_target = suggested.value if suggested is not None else target.category.value
+        extra_tip = f"（注意：分類或桶別不符，建議投放至 {tip_target}）" if is_misclassified else f"（獲得 +{earned_pts} 環保點數）"
 
     def complete_task_and_save(self, task_id: int) -> Optional[CollectorTask]:
         if self.dispatch_observer is None:
