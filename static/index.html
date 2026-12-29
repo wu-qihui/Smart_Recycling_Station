@@ -59,7 +59,7 @@
                 <h3>模擬垃圾投入與種類選擇（PATCH /api/bins/{id}/dispose）</h3>
                 <input id="residentCard" value="R-1101" placeholder="住戶卡號，如 R-1101" />
                 <input id="disposeBinId" type="number" placeholder="回收桶 ID，如 1" />
-                <input id="itemName" placeholder="物品名稱，如 寶特瓶 / 紙杯 / 廚餘" oninput="updateSuggestion()" />
+                <input id="itemName" placeholder="物品名稱，如 寶特瓶 / 紙盒 / 廚餘" oninput="updateSuggestion()" />
                 <select id="detectedCategory">
                     <option value="recyclable">垃圾種類：recyclable（資源回收）</option>
                     <option value="general">垃圾種類：general（一般垃圾）</option>
@@ -197,6 +197,7 @@
     <div id="tab-debug" class="page-section">
         <div class="card">
             <h3>測試與資料維護工具</h3>
+            <button class="warn" onclick="resetDataOnly()">只重設數據（保留回收桶）</button>
             <button class="secondary" onclick="batchClearAlerts()">一鍵清運警示／滿載桶</button>
             <button class="ghost" onclick="resetDemo()">重設預設資料</button>
             <button onclick="fetchExportJson()">檢視完整匯出 JSON</button>

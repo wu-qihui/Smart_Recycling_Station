@@ -1,8 +1,8 @@
 {
   "next_bin_id": 5,
-  "next_record_id": 2,
-  "next_incident_id": 1,
-  "next_task_id": 1,
+  "next_record_id": 13,
+  "next_incident_id": 10,
+  "next_task_id": 3,
   "bins": [
     {
       "id": 1,
@@ -26,6 +26,102 @@
           "weight_kg": 2.0,
           "confidence": 0.96,
           "created_at": "2026-12-29 10:38:22"
+        },
+        {
+          "record_id": 2,
+          "resident_card": "R-1101",
+          "item_name": "電池",
+          "suggested_category": "hazardous",
+          "detected_category": "recyclable",
+          "is_misclassified": true,
+          "earned_points": 0,
+          "weight_kg": 2.0,
+          "confidence": 0.96,
+          "created_at": "2026-12-29 10:43:22"
+        },
+        {
+          "record_id": 3,
+          "resident_card": "R-1101",
+          "item_name": "電池",
+          "suggested_category": "hazardous",
+          "detected_category": "recyclable",
+          "is_misclassified": true,
+          "earned_points": 0,
+          "weight_kg": 2.0,
+          "confidence": 0.96,
+          "created_at": "2026-12-29 10:43:25"
+        },
+        {
+          "record_id": 4,
+          "resident_card": "R-1101",
+          "item_name": "電池",
+          "suggested_category": "hazardous",
+          "detected_category": "recyclable",
+          "is_misclassified": true,
+          "earned_points": 0,
+          "weight_kg": 2.0,
+          "confidence": 0.96,
+          "created_at": "2026-12-29 10:43:26"
+        },
+        {
+          "record_id": 5,
+          "resident_card": "R-1101",
+          "item_name": "電池",
+          "suggested_category": "hazardous",
+          "detected_category": "recyclable",
+          "is_misclassified": true,
+          "earned_points": 0,
+          "weight_kg": 2.0,
+          "confidence": 0.96,
+          "created_at": "2026-12-29 10:43:27"
+        },
+        {
+          "record_id": 6,
+          "resident_card": "R-1101",
+          "item_name": "電池",
+          "suggested_category": "hazardous",
+          "detected_category": "recyclable",
+          "is_misclassified": true,
+          "earned_points": 0,
+          "weight_kg": 2.0,
+          "confidence": 0.96,
+          "created_at": "2026-12-29 10:43:29"
+        },
+        {
+          "record_id": 7,
+          "resident_card": "R-1101",
+          "item_name": "電池",
+          "suggested_category": "hazardous",
+          "detected_category": "recyclable",
+          "is_misclassified": true,
+          "earned_points": 0,
+          "weight_kg": 2.0,
+          "confidence": 0.96,
+          "created_at": "2026-12-29 10:43:30"
+        },
+        {
+          "record_id": 8,
+          "resident_card": "R-1101",
+          "item_name": "電池",
+          "suggested_category": "hazardous",
+          "detected_category": "recyclable",
+          "is_misclassified": true,
+          "earned_points": 0,
+          "weight_kg": 2.0,
+          "confidence": 0.96,
+          "created_at": "2026-12-29 10:43:30"
+        },
+        {
+          "record_id": 12,
+          "resident_card": "R-1101",
+          "item_name": "寶特瓶",
+          "suggested_category": "recyclable",
+          "detected_category": "recyclable",
+          "is_misclassified": false,
+          "earned_points": 20,
+          "weight_kg": 2.0,
+          "confidence": 0.96,
+          "created_at": "2026-12-29 10:52:35"
         }
       ]
     },
@@ -58,15 +154,151 @@
       "code": "BIN-11-HAZ1",
       "location": "第11棟管理室旁",
       "category": "hazardous",
-      "current_kg": 0.0,
+      "current_kg": 4.5,
       "max_kg": 10.0,
-      "usage_rate": 0.0,
-      "remaining_kg": 10.0,
+      "usage_rate": 45.0,
+      "remaining_kg": 5.5,
       "status": "normal",
-      "history": []
+      "history": [
+        {
+          "record_id": 9,
+          "resident_card": "R-1102",
+          "item_name": "電池",
+          "suggested_category": "hazardous",
+          "detected_category": "hazardous",
+          "is_misclassified": false,
+          "earned_points": 68,
+          "weight_kg": 4.5,
+          "confidence": 0.96,
+          "created_at": "2026-12-29 10:44:20"
+        },
+        {
+          "record_id": 10,
+          "resident_card": "R-1102",
+          "item_name": "電池",
+          "suggested_category": "hazardous",
+          "detected_category": "hazardous",
+          "is_misclassified": false,
+          "earned_points": 68,
+          "weight_kg": 4.5,
+          "confidence": 0.96,
+          "created_at": "2026-12-29 10:44:21"
+        },
+        {
+          "record_id": 11,
+          "resident_card": "R-1102",
+          "item_name": "電池",
+          "suggested_category": "hazardous",
+          "detected_category": "hazardous",
+          "is_misclassified": false,
+          "earned_points": 68,
+          "weight_kg": 4.5,
+          "confidence": 0.96,
+          "created_at": "2026-12-29 10:45:31"
+        }
+      ]
     }
   ],
-  "incidents": [],
-  "tasks": [],
-  "alerts": []
+  "incidents": [
+    {
+      "incident_id": 9,
+      "bin_id": 4,
+      "bin_code": "BIN-11-HAZ1",
+      "incident_type": "OVERFLOW",
+      "detail": "住戶 R-1102 投入 電池 (4.5kg) 超出剩餘容量 1.0kg",
+      "created_at": "2026-12-29 10:45:28"
+    },
+    {
+      "incident_id": 8,
+      "bin_id": 4,
+      "bin_code": "BIN-11-HAZ1",
+      "incident_type": "OVERFLOW",
+      "detail": "住戶 R-1102 投入 電池 (4.5kg) 超出剩餘容量 1.0kg",
+      "created_at": "2026-12-29 10:44:27"
+    },
+    {
+      "incident_id": 7,
+      "bin_id": 1,
+      "bin_code": "BIN-11-REC1",
+      "incident_type": "MISCLASSIFIED",
+      "detail": "住戶 R-1101 投入 電池（辨識 recyclable，桶別 recyclable）",
+      "created_at": "2026-12-29 10:43:30"
+    },
+    {
+      "incident_id": 6,
+      "bin_id": 1,
+      "bin_code": "BIN-11-REC1",
+      "incident_type": "MISCLASSIFIED",
+      "detail": "住戶 R-1101 投入 電池（辨識 recyclable，桶別 recyclable）",
+      "created_at": "2026-12-29 10:43:30"
+    },
+    {
+      "incident_id": 5,
+      "bin_id": 1,
+      "bin_code": "BIN-11-REC1",
+      "incident_type": "MISCLASSIFIED",
+      "detail": "住戶 R-1101 投入 電池（辨識 recyclable，桶別 recyclable）",
+      "created_at": "2026-12-29 10:43:29"
+    },
+    {
+      "incident_id": 4,
+      "bin_id": 1,
+      "bin_code": "BIN-11-REC1",
+      "incident_type": "MISCLASSIFIED",
+      "detail": "住戶 R-1101 投入 電池（辨識 recyclable，桶別 recyclable）",
+      "created_at": "2026-12-29 10:43:27"
+    },
+    {
+      "incident_id": 3,
+      "bin_id": 1,
+      "bin_code": "BIN-11-REC1",
+      "incident_type": "MISCLASSIFIED",
+      "detail": "住戶 R-1101 投入 電池（辨識 recyclable，桶別 recyclable）",
+      "created_at": "2026-12-29 10:43:26"
+    },
+    {
+      "incident_id": 2,
+      "bin_id": 1,
+      "bin_code": "BIN-11-REC1",
+      "incident_type": "MISCLASSIFIED",
+      "detail": "住戶 R-1101 投入 電池（辨識 recyclable，桶別 recyclable）",
+      "created_at": "2026-12-29 10:43:25"
+    },
+    {
+      "incident_id": 1,
+      "bin_id": 1,
+      "bin_code": "BIN-11-REC1",
+      "incident_type": "MISCLASSIFIED",
+      "detail": "住戶 R-1101 投入 電池（辨識 recyclable，桶別 recyclable）",
+      "created_at": "2026-12-29 10:43:22"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": 1,
+      "bin_id": 1,
+      "bin_code": "BIN-11-REC1",
+      "location": "第11棟一樓回收站",
+      "category": "recyclable",
+      "reason": "使用率達 80.0%（狀態：warning），已自動建立清運派單！",
+      "status": "completed",
+      "created_at": "2026-12-29 10:43:30",
+      "completed_at": "2026-12-29 10:43:42"
+    },
+    {
+      "task_id": 2,
+      "bin_id": 4,
+      "bin_code": "BIN-11-HAZ1",
+      "location": "第11棟管理室旁",
+      "category": "hazardous",
+      "reason": "使用率達 90.0%（狀態：full），已自動建立清運派單！",
+      "status": "pending",
+      "created_at": "2026-12-29 10:44:21",
+      "completed_at": null
+    }
+  ],
+  "alerts": [
+    "[2026-12-29 10:43:30] BIN-11-REC1 (第11棟一樓回收站, recyclable) -> 使用率達 80.0%（狀態：warning），已自動建立清運派單！",
+    "[2026-12-29 10:44:21] BIN-11-HAZ1 (第11棟管理室旁, hazardous) -> 使用率達 90.0%（狀態：full），已自動建立清運派單！"
+  ]
 }

@@ -26,9 +26,6 @@ from models_schemas import (
 )
 
 
-# ==========================================
-# 智慧分類建議函式（依物品關鍵字推論類別；未命中回傳 None）
-# ==========================================
 def suggest_category_by_item(item_name: str) -> Optional[BinCategory]:
     name = item_name.lower()
     if any(k in name for k in ["電池", "燈泡", "藥", "噴霧", "鋰", "hazardous"]):
@@ -48,9 +45,6 @@ def suggest_category_by_item(item_name: str) -> Optional[BinCategory]:
     return None
 
 
-# ==========================================
-# 設計模式一：Strategy（滿載警示門檻策略）
-# ==========================================
 class CapacityStrategy(ABC):
     @abstractmethod
     def evaluate(self, current_kg: float, max_kg: float) -> BinStatus:
@@ -58,8 +52,6 @@ class CapacityStrategy(ABC):
 
 
 class StandardBinStrategy(CapacityStrategy):
-    """一般與資源回收桶策略：80% 提醒，100% 已滿載"""
-
     def evaluate(self, current_kg: float, max_kg: float) -> BinStatus:
         rate = calc_usage_rate(current_kg, max_kg)
         if rate >= 100.0:
@@ -70,8 +62,6 @@ class StandardBinStrategy(CapacityStrategy):
 
 
 class FoodWasteBinStrategy(CapacityStrategy):
-    """廚餘回收桶策略：易發酵異味，70% 提醒，90% 視同滿載"""
-
     def evaluate(self, current_kg: float, max_kg: float) -> BinStatus:
         rate = calc_usage_rate(current_kg, max_kg)
         if rate >= 90.0:
@@ -82,8 +72,6 @@ class FoodWasteBinStrategy(CapacityStrategy):
 
 
 class HazardousBinStrategy(CapacityStrategy):
-    """有害回收桶策略：安全優先，60% 提醒，80% 視同滿載"""
-
     def evaluate(self, current_kg: float, max_kg: float) -> BinStatus:
         rate = calc_usage_rate(current_kg, max_kg)
         if rate >= 80.0:
@@ -93,12 +81,7 @@ class HazardousBinStrategy(CapacityStrategy):
         return BinStatus.NORMAL
 
 
-# ==========================================
-# 設計模式二：Factory（策略物件工廠）
-# ==========================================
 class CapacityStrategyFactory:
-    """依回收桶類別建立對應的容量評估策略"""
-
     _strategy_map: Dict[BinCategory, type] = {
         BinCategory.RECYCLABLE: StandardBinStrategy,
         BinCategory.GENERAL: StandardBinStrategy,
@@ -112,9 +95,6 @@ class CapacityStrategyFactory:
         return strategy_cls()
 
 
-# ==========================================
-# 設計模式三：Observer（容量超標通知與自動派單）
-# ==========================================
 class BinObserver(ABC):
     @abstractmethod
     def on_capacity_alert(self, bin_item: BinItem, alert_message: str) -> None:
@@ -122,8 +102,6 @@ class BinObserver(ABC):
 
 
 class CommunityAlertLogObserver(BinObserver):
-    """社區管理告警觀察者：記錄超標通報訊息"""
-
     def __init__(self, alerts: Optional[List[str]] = None) -> None:
         self.alerts: List[str] = alerts if alerts is not None else []
 
@@ -136,8 +114,6 @@ class CommunityAlertLogObserver(BinObserver):
 
 
 class AutoDispatchObserver(BinObserver):
-    """自動派單觀察者：當回收桶達警示或滿載時，自動建立待處理清運任務"""
-
     def __init__(self, tasks: Optional[List[CollectorTask]] = None, next_task_id: int = 1) -> None:
         self.tasks: List[CollectorTask] = tasks if tasks is not None else []
         self._next_task_id: int = next_task_id
@@ -172,8 +148,6 @@ class AutoDispatchObserver(BinObserver):
 
 
 class SmartBinManager:
-    """整合回收桶管理、智慧分類、Strategy/Factory/Observer 與 JSON 持久化的核心類別"""
-
     def __init__(
         self,
         dispatch_observer: Optional[AutoDispatchObserver] = None,
@@ -254,6 +228,29 @@ class SmartBinManager:
 
         self._seed_sample_data()
         self._save_to_disk()
+
+    def reset_statistics_only(self) -> dict:
+        for b in self._bins.values():
+            b.current_kg = 0.0
+            b.usage_rate = calc_usage_rate(0.0, b.max_kg)
+            b.remaining_kg = calc_remaining_kg(0.0, b.max_kg)
+            b.history.clear()
+            if b.status != BinStatus.MAINTENANCE:
+                strategy = CapacityStrategyFactory.create_strategy(b.category)
+                b.status = strategy.evaluate(b.current_kg, b.max_kg)
+
+        self._incidents.clear()
+        self._next_record_id = 1
+        self._next_incident_id = 1
+
+        if self.dispatch_observer is not None:
+            self.dispatch_observer.tasks.clear()
+            self.dispatch_observer._next_task_id = 1
+        if self.alert_observer is not None:
+            self.alert_observer.alerts.clear()
+
+        self._save_to_disk()
+        return {"message": "已重設所有重量、紀錄、派單與異常數據（保留現有回收桶）"}
 
     def reset_demo_data(self) -> dict:
         self._bins.clear()
@@ -441,9 +438,9 @@ class SmartBinManager:
         else:
             self._save_to_disk()
 
-        tip_target = suggested.value if suggested is not None else "對應類別"
         tip_target = suggested.value if suggested is not None else target.category.value
         extra_tip = f"（注意：分類或桶別不符，建議投放至 {tip_target}）" if is_misclassified else f"（獲得 +{earned_pts} 環保點數）"
+        return True, f"垃圾投入成功{extra_tip}", alert_triggered, is_misclassified, suggested, earned_pts, target
 
     def complete_task_and_save(self, task_id: int) -> Optional[CollectorTask]:
         if self.dispatch_observer is None:

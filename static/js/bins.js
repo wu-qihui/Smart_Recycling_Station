@@ -23,10 +23,6 @@ function applySuggestedCategory() {
     }
 }
 
-function applySuggestedCategory() {
-    document.getElementById("detectedCategory").value = latestSuggestedCategory;
-}
-
 async function createBin() {
     const body = {
         code: document.getElementById("binCode").value.trim(),
@@ -73,6 +69,12 @@ async function toggleMaintenance(id, currentStatus) {
 
 async function deleteBin(id) {
     await apiRequest("DELETE", "/api/bins/" + id);
+    await loadOverview();
+    await loadBinsPage();
+}
+
+async function resetDataOnly() {
+    await apiRequest("POST", "/api/reset-data");
     await loadOverview();
     await loadBinsPage();
 }
